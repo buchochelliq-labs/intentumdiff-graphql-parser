@@ -945,6 +945,33 @@ export!(GraphqlParser);
 mod tests {
     use super::*;
 
+    fn compliance_process(source: &str) -> String {
+        GraphqlParser::process(source.to_string(), "graphql".to_string(), String::new())
+    }
+
+    fn compliance_detect(filename: &str, content: &str) -> String {
+        GraphqlParser::detect_language(filename.to_string(), content.to_string())
+    }
+
+    intentumdiff_plugin_sdk::plugin_compliance_tests! {
+        process: compliance_process,
+        detect_fn: compliance_detect,
+        detect_cases: [
+            ("schema.graphql", "", "graphql"),
+            ("example.graphql", "", "graphql"),
+            ("example.gql", "", "graphql"),
+            ("notes.unrecognised-extension", "", ""),
+        ],
+        grammar_id: "graphql",
+        language_ids: ["graphql"],
+        samples: [
+            &GraphqlParser::example("graphql".to_string()).old,
+            &GraphqlParser::example("graphql".to_string()).new,
+        ],
+        exported_grammar_id: GraphqlParser::grammar_id,
+        exported_language_ids: GraphqlParser::language_ids,
+    }
+
     fn labels_by_type(node: &SemanticNode, node_type: &str, labels: &mut Vec<String>) {
         if node.node_type == node_type {
             labels.push(node.label.clone());
